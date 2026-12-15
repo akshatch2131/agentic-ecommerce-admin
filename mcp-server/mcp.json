@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "agentic-ecom": {
+      "command": "node",
+      "args": ["/absolute/path/to/Akshat_Project/mcp-server/index.js"],
+      "env": {
+        "BACKEND_URL": "http://localhost:5001",
+        "AGENT_API_KEY": "replace_with_seeded_agent_api_key"
+      }
+    }
+  }
+}
