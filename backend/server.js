@@ -33,6 +33,16 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Phase 1 API routes
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
+app.use('/api/agent-clients', require('./routes/agentClientRoutes'));
+app.use('/api/products', require('./routes/productRoutes'));
+app.use('/api/inventory', require('./routes/inventoryRoutes'));
+app.use('/api/sales', require('./routes/salesRoutes'));
+app.use('/api/audit-logs', require('./routes/auditRoutes'));
+app.use('/api', require('./routes/excelRoutes'));
+
 // 404 fallback
 app.use((req, res) => {
   res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` });

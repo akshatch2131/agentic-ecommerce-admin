@@ -1,0 +1,147 @@
+{
+  "products": [
+    {
+      "id": 900101,
+      "title": "Blackberrys TechPro Slim Fit Formal Shirt - White",
+      "handle": "techpro-slim-fit-formal-shirt-white",
+      "vendor": "Blackberrys",
+      "product_type": "Formal Shirts",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/shirt-white.jpg" }],
+      "variants": [
+        { "sku": "BB-SHRT-001-38", "price": "2495.00", "option1": "38", "option2": "White" },
+        { "sku": "BB-SHRT-001-40", "price": "2495.00", "option1": "40", "option2": "White" },
+        { "sku": "BB-SHRT-001-42", "price": "2495.00", "option1": "42", "option2": "White" }
+      ]
+    },
+    {
+      "id": 900102,
+      "title": "Blackberrys Slim Fit Bandhgala Blazer - Navy",
+      "handle": "slim-fit-bandhgala-blazer-navy",
+      "vendor": "Blackberrys",
+      "product_type": "Blazers",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/blazer-navy.jpg" }],
+      "variants": [
+        { "sku": "BB-BLZR-002-40", "price": "7995.00", "option1": "40", "option2": "Navy" },
+        { "sku": "BB-BLZR-002-42", "price": "7995.00", "option1": "42", "option2": "Navy" }
+      ]
+    },
+    {
+      "id": 900103,
+      "title": "Blackberrys Urban Chino Trousers - Khaki",
+      "handle": "urban-chino-trousers-khaki",
+      "vendor": "Blackberrys",
+      "product_type": "Trousers",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/chino-khaki.jpg" }],
+      "variants": [
+        { "sku": "BB-TRSR-003-32", "price": "2795.00", "option1": "32", "option2": "Khaki" },
+        { "sku": "BB-TRSR-003-34", "price": "2795.00", "option1": "34", "option2": "Khaki" }
+      ]
+    },
+    {
+      "id": 900104,
+      "title": "Blackberrys Two-Piece Textured Suit - Charcoal",
+      "handle": "two-piece-textured-suit-charcoal",
+      "vendor": "Blackberrys",
+      "product_type": "Suits",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/suit-charcoal.jpg" }],
+      "variants": [
+        { "sku": "BB-SUIT-004-40", "price": "13995.00", "option1": "40", "option2": "Charcoal" },
+        { "sku": "BB-SUIT-004-42", "price": "13995.00", "option1": "42", "option2": "Charcoal" }
+      ]
+    },
+    {
+      "id": 900105,
+      "title": "Blackberrys Casuale Linen Blend Shirt - Olive",
+      "handle": "casuale-linen-blend-shirt-olive",
+      "vendor": "Blackberrys",
+      "product_type": "Casual Shirts",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/shirt-olive.jpg" }],
+      "variants": [
+        { "sku": "BB-SHRT-005-M", "price": "2695.00", "option1": "M", "option2": "Olive" },
+        { "sku": "BB-SHRT-005-L", "price": "2695.00", "option1": "L", "option2": "Olive" }
+      ]
+    },
+    {
+      "id": 900106,
+      "title": "Blackberrys Stretch Formal Trousers - Black",
+      "handle": "stretch-formal-trousers-black",
+      "vendor": "Blackberrys",
+      "product_type": "Trousers",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/trouser-black.jpg" }],
+      "variants": [
+        { "sku": "BB-TRSR-006-32", "price": "2995.00", "option1": "32", "option2": "Black" },
+        { "sku": "BB-TRSR-006-34", "price": "2995.00", "option1": "34", "option2": "Black" }
+      ]
+    },
+    {
+      "id": 900107,
+      "title": "Blackberrys Merino Wool Pullover - Burgundy",
+      "handle": "merino-wool-pullover-burgundy",
+      "vendor": "Blackberrys",
+      "product_type": "Winterwear",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/sweater-burgundy.jpg" }],
+      "variants": [
+        { "sku": "BB-WINT-007-M", "price": "3495.00", "option1": "M", "option2": "Burgundy" },
+        { "sku": "BB-WINT-007-L", "price": "3495.00", "option1": "L", "option2": "Burgundy" }
+      ]
+    },
+    {
+      "id": 900108,
+      "title": "Blackberrys Slim Fit Denim Jeans - Indigo",
+      "handle": "slim-fit-denim-jeans-indigo",
+      "vendor": "Blackberrys",
+      "product_type": "Denim",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/denim-indigo.jpg" }],
+      "variants": [
+        { "sku": "BB-DENM-008-32", "price": "3195.00", "option1": "32", "option2": "Indigo" },
+        { "sku": "BB-DENM-008-34", "price": "3195.00", "option1": "34", "option2": "Indigo" }
+      ]
+    },
+    {
+      "id": 900109,
+      "title": "Blackberrys Pique Polo T-Shirt - Sky Blue",
+      "handle": "pique-polo-tshirt-sky-blue",
+      "vendor": "Blackberrys",
+      "product_type": "Polos",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/polo-skyblue.jpg" }],
+      "variants": [
+        { "sku": "BB-POLO-009-M", "price": "1995.00", "option1": "M", "option2": "Sky Blue" },
+        { "sku": "BB-POLO-009-L", "price": "1995.00", "option1": "L", "option2": "Sky Blue" }
+      ]
+    },
+    {
+      "id": 900110,
+      "title": "Blackberrys Nehru Jacket - Beige",
+      "handle": "nehru-jacket-beige",
+      "vendor": "Blackberrys",
+      "product_type": "Ethnic Jackets",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/nehru-beige.jpg" }],
+      "variants": [
+        { "sku": "BB-ETHN-010-40", "price": "4995.00", "option1": "40", "option2": "Beige" },
+        { "sku": "BB-ETHN-010-42", "price": "4995.00", "option1": "42", "option2": "Beige" }
+      ]
+    },
+    {
+      "id": 900111,
+      "title": "Blackberrys Silk Blend Formal Tie - Maroon",
+      "handle": "silk-blend-formal-tie-maroon",
+      "vendor": "Blackberrys",
+      "product_type": "Accessories",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/tie-maroon.jpg" }],
+      "variants": [
+        { "sku": "BB-ACCS-011-OS", "price": "1295.00", "option1": "One Size", "option2": "Maroon" }
+      ]
+    },
+    {
+      "id": 900112,
+      "title": "Blackberrys Reversible Leather Belt - Black/Tan",
+      "handle": "reversible-leather-belt",
+      "vendor": "Blackberrys",
+      "product_type": "Accessories",
+      "images": [{ "src": "https://cdn.shopify.com/s/files/1/0555/1234/products/belt-black-tan.jpg" }],
+      "variants": [
+        { "sku": "BB-ACCS-012-34", "price": "1795.00", "option1": "34", "option2": "Black/Tan" }
+      ]
+    }
+  ]
+}
