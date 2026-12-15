@@ -42,6 +42,7 @@ app.use('/api/inventory', require('./routes/inventoryRoutes'));
 app.use('/api/sales', require('./routes/salesRoutes'));
 app.use('/api/audit-logs', require('./routes/auditRoutes'));
 app.use('/api/prompt', require('./routes/promptRoutes'));
+app.use('/api/agent', require('./routes/agentRoutes'));
 app.use('/api', require('./routes/excelRoutes'));
 
 // 404 fallback
