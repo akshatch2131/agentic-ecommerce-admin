@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api';
+import api from '../utils/api';
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -97,33 +97,35 @@ export default function UsersPage() {
         </div>
 
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Team Accounts</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u._id}>
-                  <td>{u.name}</td>
-                  <td>{u.email}</td>
-                  <td>
-                    <span className="badge badge-blue">{u.role}</span>
-                  </td>
-                  <td>
-                    <button className="btn-danger btn-sm" onClick={() => handleDelete(u._id)}>
-                      Delete
-                    </button>
-                  </td>
+          <h3 className="card-title">Team Accounts</h3>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u._id}>
+                    <td>{u.name}</td>
+                    <td>{u.email}</td>
+                    <td>
+                      <span className="badge badge-blue">{u.role}</span>
+                    </td>
+                    <td>
+                      <button className="btn-danger btn-sm" onClick={() => handleDelete(u._id)}>
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

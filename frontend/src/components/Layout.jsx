@@ -1,19 +1,40 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from '../AuthContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   function handleLogout() {
     logout();
     navigate('/login');
   }
 
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <div className="layout">
-      <aside className="sidebar">
+      <header className="mobile-topbar">
+        <span className="brand" style={{ marginBottom: 0 }}>
+          Agentic E-Com
+        </span>
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          {menuOpen ? 'Close' : 'Menu'}
+        </button>
+      </header>
+
+      <div
+        className={`sidebar-backdrop ${menuOpen ? 'open' : ''}`}
+        onClick={closeMenu}
+      />
+
+      <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <div className="brand">Agentic E-Com</div>
         <div className="user-pill">
           <div>{user?.name}</div>
@@ -22,7 +43,7 @@ export default function Layout() {
           </span>
         </div>
 
-        <nav className="nav-links">
+        <nav className="nav-links" onClick={closeMenu}>
           <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Dashboard
           </NavLink>
@@ -69,7 +90,9 @@ export default function Layout() {
       </aside>
 
       <main className="main">
-        <Outlet />
+        <div className="content-shell">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

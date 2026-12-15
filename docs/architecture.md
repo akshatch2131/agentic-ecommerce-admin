@@ -22,7 +22,7 @@ flowchart LR
   API -- "Tool selection only (no DB queries)" --> LLM
   EXT -- "API Key -> 1h Agent JWT" --> API
   MCPClient -- "stdio / Bearer HTTP" --> MCP
-  MCP -- "Agent JWT + X-Actor-Type: mcp" --> API
+  MCP -- "Agent JWT (DB actorType: mcp)" --> API
   API -- "Mongoose + Zod validation" --> DB
 ```
 

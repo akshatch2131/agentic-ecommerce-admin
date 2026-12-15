@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { API_BASE } from '../api';
+import { API_BASE } from '../utils/api';
 
 const AGENT_ENDPOINTS = [
   {
@@ -143,39 +143,45 @@ export default function AgentSitePage() {
       {error && <div className="alert alert-error">{error}</div>}
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Available Agent Endpoints</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Method</th>
-              <th>Path</th>
-              <th>Required Scope</th>
-              <th>Description</th>
-              <th>Try</th>
-            </tr>
-          </thead>
-          <tbody>
-            {AGENT_ENDPOINTS.map((ep, idx) => (
-              <tr key={ep.path}>
-                <td>
-                  <span className={`badge ${ep.method === 'POST' ? 'badge-amber' : 'badge-blue'}`}>
-                    {ep.method}
-                  </span>
-                </td>
-                <td className="mono">{ep.path}</td>
-                <td>
-                  <span className="badge badge-green">{ep.scope}</span>
-                </td>
-                <td>{ep.desc}</td>
-                <td>
-                  <button className="btn-secondary btn-sm" onClick={() => selectEndpoint(idx)}>
-                    Select
-                  </button>
-                </td>
+        <h3 className="card-title">Available Agent Endpoints</h3>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Required Scope</th>
+                <th>Description</th>
+                <th>Try</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {AGENT_ENDPOINTS.map((ep, idx) => (
+                <tr key={ep.path}>
+                  <td>
+                    <span className={`badge ${ep.method === 'POST' ? 'badge-amber' : 'badge-blue'}`}>
+                      {ep.method}
+                    </span>
+                  </td>
+                  <td className="mono">{ep.path}</td>
+                  <td>
+                    <span className="badge badge-green">{ep.scope}</span>
+                  </td>
+                  <td>
+                    <span className="truncate" title={ep.desc}>
+                      {ep.desc}
+                    </span>
+                  </td>
+                  <td>
+                    <button className="btn-secondary btn-sm" onClick={() => selectEndpoint(idx)}>
+                      Select
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="grid-2">

@@ -6,7 +6,11 @@ let cachedToken = null;
 let expiresAtMs = 0;
 
 function getBackendUrl() {
-  return (process.env.BACKEND_URL || 'http://localhost:5001').replace(/\/+$/, '');
+  const url = (process.env.BACKEND_URL || '').trim();
+  if (!url) {
+    throw new Error('Missing required environment variable: BACKEND_URL');
+  }
+  return url.replace(/\/+$/, '');
 }
 
 async function loginAgent() {
@@ -19,7 +23,6 @@ async function loginAgent() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Actor-Type': 'mcp',
     },
     body: JSON.stringify({ apiKey }),
   });
@@ -64,7 +67,6 @@ export async function callAgentApi(path, { method = 'GET', body = null } = {}) {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${jwt}`,
-        'X-Actor-Type': 'mcp',
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });

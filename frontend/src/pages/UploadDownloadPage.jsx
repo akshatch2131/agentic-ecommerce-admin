@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import api, { downloadFile } from '../api';
-import { useAuth } from '../AuthContext';
+import api, { downloadFile } from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function UploadDownloadPage() {
   const { user } = useAuth();
@@ -174,24 +174,26 @@ export default function UploadDownloadPage() {
           </div>
 
           {result.errors?.length > 0 && (
-            <table>
-              <thead>
-                <tr>
-                  <th>Row #</th>
-                  <th>SKU</th>
-                  <th>Validation Error</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.errors.map((err, idx) => (
-                  <tr key={idx}>
-                    <td>{err.row}</td>
-                    <td className="mono">{err.sku || '-'}</td>
-                    <td style={{ color: '#991b1b' }}>{err.message}</td>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th className="num">Row #</th>
+                    <th>SKU</th>
+                    <th>Validation Error</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {result.errors.map((err, idx) => (
+                    <tr key={idx}>
+                      <td className="num">{err.row}</td>
+                      <td className="mono">{err.sku || '-'}</td>
+                      <td style={{ color: '#991b1b' }}>{err.message}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       )}

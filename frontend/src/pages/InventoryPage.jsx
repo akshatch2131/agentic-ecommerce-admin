@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api';
-import { useAuth } from '../AuthContext';
+import api from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function InventoryPage() {
   const { user } = useAuth();
@@ -83,57 +83,64 @@ export default function InventoryPage() {
           </button>
         </form>
 
-        <table>
-          <thead>
-            <tr>
-              <th>SKU</th>
-              <th>Product</th>
-              <th>Category</th>
-              <th>Threshold</th>
-              <th>Status</th>
-              <th>Stock</th>
-              {canEdit && <th>Update</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((it) => {
-              const isLow = it.stock <= it.lowStockThreshold;
-              return (
-                <tr key={it.sku}>
-                  <td className="mono">{it.sku}</td>
-                  <td>{it.title}</td>
-                  <td>{it.category}</td>
-                  <td>{it.lowStockThreshold}</td>
-                  <td>
-                    <span className={`badge ${isLow ? 'badge-red' : 'badge-green'}`}>
-                      {isLow ? 'Low Stock' : 'Healthy'}
-                    </span>
-                  </td>
-                  <td>
-                    {canEdit ? (
-                      <input
-                        type="number"
-                        min="0"
-                        style={{ width: 85 }}
-                        value={edits[it.sku] ?? it.stock}
-                        onChange={(e) => setEdits({ ...edits, [it.sku]: e.target.value })}
-                      />
-                    ) : (
-                      it.stock
-                    )}
-                  </td>
-                  {canEdit && (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th className="num">Threshold</th>
+                <th>Status</th>
+                <th className="num">Stock</th>
+                {canEdit && <th>Update</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((it) => {
+                const isOut = it.stock <= 0;
+                const isLow = !isOut && it.stock <= it.lowStockThreshold;
+                const badgeClass = isOut ? 'badge-red' : isLow ? 'badge-amber' : 'badge-green';
+                const statusText = isOut ? 'Out of Stock' : isLow ? 'Low Stock' : 'In Stock';
+                return (
+                  <tr key={it.sku}>
+                    <td className="mono">{it.sku}</td>
                     <td>
-                      <button className="btn-sm" onClick={() => saveStock(it.sku)}>
-                        Save
-                      </button>
+                      <span className="truncate" title={it.title}>
+                        {it.title}
+                      </span>
                     </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <td>{it.category}</td>
+                    <td className="num">{it.lowStockThreshold}</td>
+                    <td>
+                      <span className={`badge ${badgeClass}`}>{statusText}</span>
+                    </td>
+                    <td className="num">
+                      {canEdit ? (
+                        <input
+                          type="number"
+                          min="0"
+                          style={{ width: 85, textAlign: 'right' }}
+                          value={edits[it.sku] ?? it.stock}
+                          onChange={(e) => setEdits({ ...edits, [it.sku]: e.target.value })}
+                        />
+                      ) : (
+                        it.stock
+                      )}
+                    </td>
+                    {canEdit && (
+                      <td>
+                        <button className="btn-sm" onClick={() => saveStock(it.sku)}>
+                          Save
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

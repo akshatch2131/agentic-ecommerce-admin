@@ -16,22 +16,54 @@ An agentic D2C e-commerce admin panel, prompt-driven operations console, scoped 
 - **LLM Prompt Layer:** `@google/generative-ai` (Gemini tool calling, swappable via `LLM_PROVIDER` in `backend/utils/llm.js`, with deterministic keyword fallback)
 - **MCP Server:** `@modelcontextprotocol/sdk` (`stdio` + Streamable HTTP)
 
+## Project Structure
+```text
+.
+├── backend/
+│   ├── controllers/        # Auth, users, products, inventory, sales, excel, prompt, agent, audit
+│   ├── middleware/         # verifyToken, allowRoles, verifyAgent, requireScope, rate limiter
+│   ├── migrations/         # Schema & index evolution notes (README.md)
+│   ├── models/             # User, Product, Sale, AgentClient, AuditLog, PendingAction
+│   ├── routes/             # Express route definitions
+│   ├── scripts/            # seed.js, setup-brand.js
+│   ├── utils/              # db.js, llm.js, promptTools.js, audit.js, shopifyMapper.js, sampleFiles.js
+│   ├── server.js
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/     # Layout.jsx
+│   │   ├── context/        # AuthContext.jsx
+│   │   ├── pages/          # Login, Dashboard, Products, Inventory, Sales, UploadDownload, PromptConsole, AgentSite, Users, AgentKeys, AuditLogs
+│   │   ├── utils/          # api.js, chartHelpers.js
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   ├── vercel.json
+│   ├── vite.config.js
+│   └── package.json
+├── mcp-server/
+│   ├── tools/              # 6 MCP tools wrapping /api/agent/*
+│   ├── auth.js             # Agent JWT login, caching, refresh, 401/403/429 error mapping
+│   ├── index.js            # stdio + Streamable HTTP transport entry point
+│   ├── mcp.json            # Sample client config
+│   ├── README.md
+│   └── package.json
+├── sample-data/            # inventory.xlsx, sales.csv, products.json, shopify-export.csv
+├── docs/                   # architecture.md, auth-rbac.md, setup-prompt.md, demo-script.md
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
 ---
 
 ## Local Setup
 
 ### 1. Environment Variables
-Copy `.env.example` to `.env` at the repository root and fill in your values:
-```bash
-cp .env.example .env
-```
-Key variables:
-- `PORT=5001` (avoids macOS ControlCenter on port 5000)
-- `MONGO_URI` (local MongoDB or MongoDB Atlas URI)
-- `JWT_SECRET` & `AGENT_JWT_SECRET` (distinct random strings)
-- `LLM_PROVIDER=gemini` and `LLM_API_KEY=<your-gemini-key>` (optional; keyword fallback works without a key)
-- `AGENT_API_KEY` (paste the Read-Write key printed by `seed.js` for the MCP server)
-- `MCP_HTTP_TOKEN` (bearer token for hosted MCP HTTP mode)
+Create per-service `.env` files from `.env.example` (or a root `.env`):
+- `backend/.env`: `PORT=5001`, `MONGO_URI`, `JWT_SECRET`, `AGENT_JWT_SECRET`, `LLM_PROVIDER=gemini`, `LLM_API_KEY`, `FRONTEND_URL=http://localhost:5173`, `BACKEND_URL=http://localhost:5001`, `BRAND_DOMAIN=blackberrys.com`
+- `frontend/.env`: `VITE_API_URL=http://localhost:5001`
+- `mcp-server/.env`: `BACKEND_URL=http://localhost:5001`, `AGENT_API_KEY=<mcp-agent-key-from-seed>`, `MCP_HTTP_TOKEN=<bearer-token>`, `MCP_PORT=5002`
 
 ### 2. Install & Seed
 ```bash
@@ -39,7 +71,7 @@ npm --prefix backend install
 npm --prefix frontend install
 npm --prefix mcp-server install
 
-# Seed products, 6 months of sales, 3 demo users, 2 agent keys, and sample xlsx/csv files
+# Seed products, 6 months of sales, 3 demo users, 3 agent keys, and sample xlsx/csv files
 npm --prefix backend run seed
 ```
 
@@ -73,6 +105,7 @@ node mcp-server/index.js
 | :--- | :--- | :--- |
 | `Demo Read-Write Agent` | `ag_rw_<printed-by-seed>` | `read:catalog`, `read:inventory`, `write:inventory`, `read:sales`, `read:admin` |
 | `Demo Read-Only Agent` | `ag_ro_<printed-by-seed>` | `read:catalog`, `read:inventory`, `read:sales` |
+| `Demo MCP Agent` | `ag_mcp_<printed-by-seed>` | `read:catalog`, `read:inventory`, `write:inventory`, `read:sales`, `read:admin` (`actorType: mcp`) |
 
 > Never commit real keys. Re-run `npm --prefix backend run seed` (or create a new key in **Admin -> Agent Keys**) to obtain fresh keys.
 
@@ -149,7 +182,7 @@ curl -s "$BASE/api/agent/admin/info" -H "Authorization: Bearer $TOKEN"
    - Root Directory: `mcp-server`
    - Build Command: `npm install`
    - Start Command: `npm run start:http`
-   - Env Vars: `BACKEND_URL=https://<your-backend>.onrender.com`, `AGENT_API_KEY=<rw-key>`, `MCP_HTTP_TOKEN=<strong-token>`, `MCP_TRANSPORT=http`.
+   - Env Vars: `BACKEND_URL=https://<your-backend>.onrender.com`, `AGENT_API_KEY=<mcp-agent-key-from-seed>`, `MCP_HTTP_TOKEN=<strong-token>`, `MCP_TRANSPORT=http`.
 4. **Frontend on Vercel:**
    - Root Directory: `frontend`
    - Framework Preset: Vite (`npm run build`, output `dist`)

@@ -51,7 +51,7 @@ async function verifyAgent(req, res, next) {
       id: client._id.toString(),
       name: client.name,
       scopes: client.scopes || [],
-      actorType: req.headers['x-actor-type'] === 'mcp' ? 'mcp' : 'agent',
+      actorType: client.actorType === 'mcp' ? 'mcp' : 'agent',
     };
     next();
   } catch (err) {

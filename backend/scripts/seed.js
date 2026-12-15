@@ -1,7 +1,10 @@
+const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+const dotenv = require('dotenv');
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const { connectDB } = require('../utils/db');
 const { fetchBrandCatalog, mapShopifyProducts } = require('../utils/shopifyMapper');
@@ -88,17 +91,21 @@ async function runSeed() {
     );
   }
 
-  // 5. Create demo AgentClients (read-write and read-only)
+  // 5. Create demo AgentClients (read-write, read-only, and mcp-agent)
   const rwKey = `ag_rw_${crypto.randomBytes(16).toString('hex')}`;
   const roKey = `ag_ro_${crypto.randomBytes(16).toString('hex')}`;
+  const mcpKey = `ag_mcp_${crypto.randomBytes(16).toString('hex')}`;
 
-  await AgentClient.deleteMany({ name: { $in: ['Demo Read-Write Agent', 'Demo Read-Only Agent'] } });
+  await AgentClient.deleteMany({
+    name: { $in: ['Demo Read-Write Agent', 'Demo Read-Only Agent', 'Demo MCP Agent'] },
+  });
   await AgentClient.create([
     {
       name: 'Demo Read-Write Agent',
       apiKeyHash: hashApiKey(rwKey),
       keyPrefix: rwKey.slice(0, 12),
       scopes: ['read:catalog', 'read:inventory', 'write:inventory', 'read:sales', 'read:admin'],
+      actorType: 'agent',
       active: true,
     },
     {
@@ -106,6 +113,15 @@ async function runSeed() {
       apiKeyHash: hashApiKey(roKey),
       keyPrefix: roKey.slice(0, 12),
       scopes: ['read:catalog', 'read:inventory', 'read:sales'],
+      actorType: 'agent',
+      active: true,
+    },
+    {
+      name: 'Demo MCP Agent',
+      apiKeyHash: hashApiKey(mcpKey),
+      keyPrefix: mcpKey.slice(0, 12),
+      scopes: ['read:catalog', 'read:inventory', 'write:inventory', 'read:sales', 'read:admin'],
+      actorType: 'mcp',
       active: true,
     },
   ]);
@@ -119,6 +135,15 @@ async function runSeed() {
     status: 'success',
   });
 
+  const credLines = [
+    '=== SEED CREDENTIALS (DO NOT COMMIT) ===',
+    ...demoUsers.map((u) => `${u.role.padEnd(18)} | ${u.email} | ${u.pass}`),
+    `read-write agent  | ${rwKey}`,
+    `read-only agent   | ${roKey}`,
+    `mcp-agent         | ${mcpKey}`,
+  ];
+  fs.writeFileSync(path.resolve(__dirname, '../.seed-credentials.txt'), credLines.join('\n') + '\n');
+
   console.log('\n=== SEED COMPLETE ===');
   console.log(`Catalog source : ${source}`);
   console.log(`Products seeded: ${dbProducts.length}`);
@@ -128,6 +153,7 @@ async function runSeed() {
   console.log('\n--- Demo Agent API Keys (SHOWN ONCE - SAVE THESE) ---');
   console.log(`  Read-Write Agent (all scopes) : ${rwKey}`);
   console.log(`  Read-Only Agent (read only)   : ${roKey}`);
+  console.log(`  MCP Agent (actorType=mcp)     : ${mcpKey}`);
   console.log('====================================================\n');
 
   process.exit(0);

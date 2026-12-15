@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api';
+import api from '../utils/api';
 
 export default function AuditLogsPage() {
   const [logs, setLogs] = useState([]);
@@ -40,46 +40,52 @@ export default function AuditLogsPage() {
           </button>
         </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Type</th>
-              <th>Actor</th>
-              <th>Action</th>
-              <th>Resource</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {logs.map((l) => (
-              <tr key={l._id}>
-                <td>{new Date(l.createdAt).toLocaleString()}</td>
-                <td>
-                  <span
-                    className={`badge ${
-                      l.actorType === 'mcp'
-                        ? 'badge-amber'
-                        : l.actorType === 'agent'
-                        ? 'badge-blue'
-                        : 'badge-green'
-                    }`}
-                  >
-                    {l.actorType}
-                  </span>
-                </td>
-                <td className="mono">{l.actorId}</td>
-                <td className="mono">{l.action}</td>
-                <td className="mono">{l.resource || '-'}</td>
-                <td>
-                  <span className={`badge ${l.status === 'success' ? 'badge-green' : 'badge-red'}`}>
-                    {l.status}
-                  </span>
-                </td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Resource</th>
+                <th>Status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {logs.map((l) => (
+                <tr key={l._id}>
+                  <td style={{ whiteSpace: 'nowrap' }}>{new Date(l.createdAt).toLocaleString()}</td>
+                  <td>
+                    <span
+                      className={`badge ${
+                        l.actorType === 'mcp'
+                          ? 'badge-amber'
+                          : l.actorType === 'agent'
+                          ? 'badge-blue'
+                          : 'badge-green'
+                      }`}
+                    >
+                      {l.actorType}
+                    </span>
+                  </td>
+                  <td className="mono">{l.actorId}</td>
+                  <td className="mono">{l.action}</td>
+                  <td className="mono">
+                    <span className="truncate" title={l.resource || '-'}>
+                      {l.resource || '-'}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`badge ${l.status === 'success' ? 'badge-green' : 'badge-red'}`}>
+                      {l.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

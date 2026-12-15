@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api';
+import api from '../utils/api';
 
 const DEFAULT_SCOPES = ['read:catalog', 'read:inventory', 'write:inventory', 'read:sales', 'read:admin'];
 
@@ -104,47 +104,49 @@ export default function AgentKeysPage() {
         </div>
 
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Registered Agent Clients</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Prefix</th>
-                <th>Scopes</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {clients.map((c) => (
-                <tr key={c._id}>
-                  <td>{c.name}</td>
-                  <td className="mono">{c.keyPrefix}...</td>
-                  <td>
-                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      {c.scopes.map((s) => (
-                        <span key={s} className="badge badge-blue">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td>
-                    <span className={`badge ${c.active ? 'badge-green' : 'badge-red'}`}>
-                      {c.active ? 'Active' : 'Revoked'}
-                    </span>
-                  </td>
-                  <td>
-                    {c.active && (
-                      <button className="btn-danger btn-sm" onClick={() => handleRevoke(c._id)}>
-                        Revoke
-                      </button>
-                    )}
-                  </td>
+          <h3 className="card-title">Registered Agent Clients</h3>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Prefix</th>
+                  <th>Scopes</th>
+                  <th>Status</th>
+                  <th>Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {clients.map((c) => (
+                  <tr key={c._id}>
+                    <td>{c.name}</td>
+                    <td className="mono">{c.keyPrefix}...</td>
+                    <td>
+                      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                        {c.scopes.map((s) => (
+                          <span key={s} className="badge badge-blue">
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td>
+                      <span className={`badge ${c.active ? 'badge-green' : 'badge-red'}`}>
+                        {c.active ? 'Active' : 'Revoked'}
+                      </span>
+                    </td>
+                    <td>
+                      {c.active && (
+                        <button className="btn-danger btn-sm" onClick={() => handleRevoke(c._id)}>
+                          Revoke
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

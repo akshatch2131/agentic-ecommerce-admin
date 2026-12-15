@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../AuthContext';
+import { useAuth } from '../context/AuthContext';
 
 const DEMO_ACCOUNTS = [
   { label: 'Admin', email: 'admin@blackberrys-demo.com', pass: 'Admin@123' },

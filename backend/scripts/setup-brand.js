@@ -2,7 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const XLSX = require('xlsx');
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+const dotenv = require('dotenv');
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const { connectDB } = require('../utils/db');
 const { fetchBrandCatalog, mapShopifyProducts } = require('../utils/shopifyMapper');
@@ -140,10 +142,11 @@ async function main() {
     active: true,
   });
 
-  const backendUrl = (process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 5001}`).replace(
-    /\/+$/,
-    ''
-  );
+  const rawBackendUrl = (process.env.BACKEND_URL || '').trim();
+  if (!rawBackendUrl) {
+    throw new Error('Missing required environment variable: BACKEND_URL');
+  }
+  const backendUrl = rawBackendUrl.replace(/\/+$/, '');
   const agentConfig = {
     brand: cleanDomain,
     generatedAt: new Date().toISOString(),

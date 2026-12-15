@@ -17,11 +17,11 @@ BACKEND_URL=http://localhost:5001 AGENT_API_KEY=ag_rw_... node mcp-server/index.
 
 ## Run Hosted / Streamable HTTP
 ```bash
-MCP_PORT=5002 MCP_HTTP_TOKEN=dev_mcp_http_token_change_in_prod npm --prefix mcp-server run start:http
+MCP_PORT=5002 MCP_HTTP_TOKEN=<MCP_HTTP_TOKEN> npm --prefix mcp-server run start:http
 ```
 
 ## Test with MCP Inspector
 ```bash
-npx @modelcontextprotocol/inspector node /absolute/path/to/Akshat_Project/mcp-server/index.js
+npx @modelcontextprotocol/inspector node <path-to-repo>/mcp-server/index.js
 ```
 Or point MCP Inspector (`Streamable HTTP`) to `http://localhost:5002/mcp` with `Authorization: Bearer <MCP_HTTP_TOKEN>`.

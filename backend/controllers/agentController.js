@@ -51,7 +51,7 @@ async function agentLogin(req, res) {
     { expiresIn: '1h' }
   );
 
-  const actorType = req.headers['x-actor-type'] === 'mcp' ? 'mcp' : 'agent';
+  const actorType = client.actorType === 'mcp' ? 'mcp' : 'agent';
   await logAudit({
     actorType,
     actorId: client.name,
@@ -335,7 +335,10 @@ async function getAdminInfo(req, res) {
 }
 
 function getOpenApiSpec(req, res) {
-  const serverUrl = process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 5001}`;
+  const serverUrl = (process.env.BACKEND_URL || `${req.protocol}://${req.get('host')}`).replace(
+    /\/+$/,
+    ''
+  );
   res.json({
     openapi: '3.0.3',
     info: {

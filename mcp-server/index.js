@@ -8,6 +8,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { registerAllTools } from './tools/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 function buildServer() {
@@ -26,6 +27,21 @@ async function startStdio() {
   console.error('MCP Server running over stdio');
 }
 
+function validateMcpEnv(isHttp) {
+  const required = ['BACKEND_URL', 'AGENT_API_KEY'];
+  if (isHttp) required.push('MCP_HTTP_TOKEN');
+  for (const key of required) {
+    if (!process.env[key] || !process.env[key].trim()) {
+      console.error(`Missing required environment variable: ${key}`);
+      process.exit(1);
+    }
+  }
+  if (isHttp && !process.env.MCP_PORT && !process.env.PORT) {
+    console.error('Missing required environment variable: MCP_PORT or PORT');
+    process.exit(1);
+  }
+}
+
 function startHttp() {
   const app = express();
   app.use(express.json());
@@ -35,9 +51,8 @@ function startHttp() {
   });
 
   // Bearer token protection for hosted Streamable HTTP endpoint
-  const expectedToken = (process.env.MCP_HTTP_TOKEN || '').trim();
+  const expectedToken = process.env.MCP_HTTP_TOKEN.trim();
   const checkBearer = (req, res, next) => {
-    if (!expectedToken) return next();
     const auth = req.headers.authorization || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     if (token !== expectedToken) {
@@ -66,8 +81,7 @@ function startHttp() {
     }
   });
 
-  // Use MCP_PORT locally (so shared root .env PORT=5001 doesn't collide); respect Render's PORT in prod
-  const port = process.env.MCP_PORT || (process.env.RENDER ? process.env.PORT : 5002);
+  const port = process.env.MCP_PORT || process.env.PORT;
   app.listen(port, () => {
     console.log(`MCP Server (Streamable HTTP) listening on http://localhost:${port}/mcp`);
   });
@@ -75,6 +89,8 @@ function startHttp() {
 
 const useHttp =
   process.argv.includes('--transport=http') || process.env.MCP_TRANSPORT === 'http';
+
+validateMcpEnv(useHttp);
 
 if (useHttp) {
   startHttp();

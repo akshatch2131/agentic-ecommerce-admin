@@ -28,5 +28,5 @@
 4. Agent routes run `verifyAgent` (also checks `client.active === true`) and `requireScope(scope)`. Missing scopes return `403 INSUFFICIENT_SCOPE`.
 
 ## 4. MCP Server Auth
-- **Outbound to Backend:** `mcp-server/auth.js` logs in with `AGENT_API_KEY`, caches the 1-hour JWT in memory, refreshes before expiry or on `401`, and passes `X-Actor-Type: mcp` so `AuditLog` distinguishes MCP calls from direct REST agents.
+- **Outbound to Backend:** `mcp-server/auth.js` logs in with `AGENT_API_KEY`, caches the 1-hour JWT in memory, and refreshes before expiry or on `401`. The backend reads `AgentClient.actorType === "mcp"` directly from MongoDB so clients cannot spoof `actorType` via headers.
 - **Inbound to Hosted HTTP (`/mcp`):** Validates `Authorization: Bearer <MCP_HTTP_TOKEN>`.

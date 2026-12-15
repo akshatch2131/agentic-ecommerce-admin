@@ -12,6 +12,15 @@ const {
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const name = (file.originalname || '').toLowerCase();
+    if (name.endsWith('.xlsx') || name.endsWith('.xls') || name.endsWith('.csv')) {
+      return cb(null, true);
+    }
+    const err = new Error('Only .xlsx, .xls, or .csv files are allowed');
+    err.status = 400;
+    return cb(err);
+  },
 });
 
 router.post(

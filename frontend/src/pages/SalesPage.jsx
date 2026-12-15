@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api';
+import api from '../utils/api';
 
 export default function SalesPage() {
   const [sales, setSales] = useState([]);
@@ -60,32 +60,38 @@ export default function SalesPage() {
           </button>
         </form>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>SKU</th>
-              <th>Product</th>
-              <th>Channel</th>
-              <th>Qty</th>
-              <th>Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sales.map((s) => (
-              <tr key={s._id}>
-                <td>{new Date(s.date).toISOString().slice(0, 10)}</td>
-                <td className="mono">{s.productSku}</td>
-                <td>{s.productTitle}</td>
-                <td>
-                  <span className="badge badge-blue">{s.channel}</span>
-                </td>
-                <td>{s.qty}</td>
-                <td>₹{Number(s.amount).toLocaleString()}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Channel</th>
+                <th className="num">Qty</th>
+                <th className="num">Amount</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sales.map((s) => (
+                <tr key={s._id}>
+                  <td style={{ whiteSpace: 'nowrap' }}>{new Date(s.date).toISOString().slice(0, 10)}</td>
+                  <td className="mono">{s.productSku}</td>
+                  <td>
+                    <span className="truncate" title={s.productTitle}>
+                      {s.productTitle}
+                    </span>
+                  </td>
+                  <td>
+                    <span className="badge badge-blue">{s.channel}</span>
+                  </td>
+                  <td className="num">{s.qty}</td>
+                  <td className="num">₹{Number(s.amount).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         <div className="toolbar" style={{ marginTop: 14, marginBottom: 0 }}>
           <button

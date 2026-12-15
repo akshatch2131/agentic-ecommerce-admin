@@ -8,6 +8,11 @@ const agentClientSchema = new mongoose.Schema({
     type: [String],
     default: ['read:catalog', 'read:inventory'],
   },
+  actorType: {
+    type: String,
+    enum: ['agent', 'mcp'],
+    default: 'agent',
+  },
   active: { type: Boolean, default: true },
   lastUsedAt: { type: Date, default: null },
   createdAt: { type: Date, default: Date.now },

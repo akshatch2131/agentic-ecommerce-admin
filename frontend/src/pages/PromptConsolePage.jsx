@@ -7,13 +7,24 @@ import {
   PieChart,
   Pie,
   Cell,
+  Legend,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import api, { downloadFile } from '../api';
+import api, { downloadFile } from '../utils/api';
+import {
+  CHART_PALETTE,
+  TOOLTIP_STYLE,
+  formatCompactNumber,
+  formatFullNumber,
+  groupPieSlices,
+  isRevenueSpec,
+  normalizeChartData,
+  truncateLabel,
+} from '../utils/chartHelpers';
 
 const EXAMPLE_PROMPTS = [
   'Show low stock products',
@@ -26,68 +37,159 @@ const EXAMPLE_PROMPTS = [
   'Delete product BB-SCARF-01',
 ];
 
-const PIE_COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
-
 function ChartBlock({ spec }) {
-  if (!spec || !spec.data) return null;
+  if (!spec || !spec.xKey || !spec.yKey) {
+    return <div className="chart-empty">No chart specification returned.</div>;
+  }
+
+  const data = normalizeChartData(spec.data, spec.xKey, spec.yKey);
+  if (data.length === 0) {
+    return <div className="chart-empty">No data available for this chart.</div>;
+  }
+
+  const isRev = isRevenueSpec(spec);
+
   if (spec.type === 'table') {
     return (
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Details</th>
-            <th>Value</th>
-          </tr>
-        </thead>
-        <tbody>
-          {spec.data.map((row, idx) => (
-            <tr key={idx}>
-              <td className="mono">{row[spec.xKey]}</td>
-              <td>{row.title || row.category || '-'}</td>
-              <td>{row[spec.yKey]}</td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Details</th>
+              <th className="num">Value</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((row, idx) => {
+              const detail = row.title || row.category || '-';
+              return (
+                <tr key={idx}>
+                  <td className="mono">{row[spec.xKey]}</td>
+                  <td>
+                    <span className="truncate" title={detail}>
+                      {detail}
+                    </span>
+                  </td>
+                  <td className="num">{formatFullNumber(row[spec.yKey], isRev)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     );
   }
 
-  return (
-    <div style={{ width: '100%', height: 240 }}>
-      <ResponsiveContainer>
-        {spec.type === 'line' ? (
-          <LineChart data={spec.data}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey={spec.xKey} />
-            <YAxis />
-            <Tooltip />
-            <Line type="monotone" dataKey={spec.yKey} stroke="#2563eb" strokeWidth={2} />
-          </LineChart>
-        ) : spec.type === 'pie' ? (
-          <PieChart>
+  if (spec.type === 'pie') {
+    const pieData = groupPieSlices(data, spec.xKey, spec.yKey, 5);
+    const total = pieData.reduce((s, item) => s + Number(item[spec.yKey] || 0), 0);
+    return (
+      <div className="chart-box">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
             <Pie
-              data={spec.data}
+              data={pieData}
               dataKey={spec.yKey}
               nameKey={spec.xKey}
               cx="50%"
-              cy="50%"
-              outerRadius={80}
-              label
+              cy="45%"
+              outerRadius={90}
+              innerRadius={42}
+              paddingAngle={2}
             >
-              {spec.data.map((_, i) => (
-                <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+              {pieData.map((_, i) => (
+                <Cell key={i} fill={CHART_PALETTE[i % CHART_PALETTE.length]} />
               ))}
             </Pie>
-            <Tooltip />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              formatter={(val, name) => {
+                const pct = total > 0 ? ((Number(val) / total) * 100).toFixed(1) : '0.0';
+                return [`${formatFullNumber(val, isRev)} (${pct}%)`, name];
+              }}
+            />
+            <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
           </PieChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  }
+
+  const hasLongLabels = data.some((d) => String(d[spec.xKey] || '').length > 10);
+
+  return (
+    <div className="chart-box">
+      <ResponsiveContainer width="100%" height="100%">
+        {spec.type === 'line' ? (
+          <LineChart
+            data={data}
+            margin={{ top: 12, right: 20, left: 10, bottom: hasLongLabels ? 52 : 24 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+            <XAxis
+              dataKey={spec.xKey}
+              interval="preserveStartEnd"
+              minTickGap={16}
+              tickMargin={8}
+              angle={hasLongLabels ? -30 : 0}
+              textAnchor={hasLongLabels ? 'end' : 'middle'}
+              height={hasLongLabels ? 62 : 34}
+              tick={{ fontSize: 12, fill: '#4b5563' }}
+              tickFormatter={(v) => truncateLabel(v, 15)}
+            />
+            <YAxis
+              width={68}
+              tickMargin={6}
+              tick={{ fontSize: 12, fill: '#4b5563' }}
+              tickFormatter={(v) => formatCompactNumber(v, isRev)}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              labelFormatter={(label, payload) => payload?.[0]?.payload?.title || label}
+              formatter={(val) => [formatFullNumber(val, isRev), isRev ? 'Revenue' : 'Value']}
+            />
+            <Line
+              type="monotone"
+              dataKey={spec.yKey}
+              stroke={CHART_PALETTE[0]}
+              strokeWidth={2.5}
+              dot={{ r: 4 }}
+            />
+          </LineChart>
         ) : (
-          <BarChart data={spec.data}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey={spec.xKey} />
-            <YAxis />
-            <Tooltip />
-            <Bar dataKey={spec.yKey} fill="#2563eb" />
+          <BarChart
+            data={data}
+            margin={{ top: 12, right: 20, left: 10, bottom: hasLongLabels ? 56 : 28 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+            <XAxis
+              dataKey={spec.xKey}
+              interval={0}
+              tickMargin={8}
+              angle={hasLongLabels ? -30 : 0}
+              textAnchor={hasLongLabels ? 'end' : 'middle'}
+              height={hasLongLabels ? 66 : 36}
+              tick={{ fontSize: 12, fill: '#4b5563' }}
+              tickFormatter={(v) => truncateLabel(v, 15)}
+            />
+            <YAxis
+              width={68}
+              tickMargin={6}
+              tick={{ fontSize: 12, fill: '#4b5563' }}
+              tickFormatter={(v) => formatCompactNumber(v, isRev)}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              labelFormatter={(label, payload) => payload?.[0]?.payload?.title || label}
+              formatter={(val) => [formatFullNumber(val, isRev), isRev ? 'Revenue' : 'Value']}
+            />
+            <Bar
+              dataKey={spec.yKey}
+              fill={CHART_PALETTE[0]}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={56}
+            />
           </BarChart>
         )}
       </ResponsiveContainer>
@@ -270,36 +372,23 @@ export default function PromptConsolePage() {
       )}
 
       <div className="card">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 14 }}>
-          {messages.map((m, idx) => (
-            <div
-              key={idx}
-              style={{
-                alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
-                maxWidth: '88%',
-                background:
-                  m.role === 'user'
-                    ? '#2563eb'
-                    : m.meta?.status === 'blocked'
-                    ? '#fee2e2'
-                    : '#f3f4f6',
-                color:
-                  m.role === 'user'
-                    ? '#fff'
-                    : m.meta?.status === 'blocked'
-                    ? '#991b1b'
-                    : '#111827',
-                padding: '10px 14px',
-                borderRadius: 8,
-              }}
-            >
-              <div>{m.text}</div>
+        <div className="chat-thread">
+          {messages.map((m, idx) => {
+            const bubbleClass =
+              m.role === 'user'
+                ? 'user'
+                : m.meta?.status === 'blocked'
+                ? 'blocked'
+                : 'assistant';
+            return (
+              <div key={idx} className={`chat-bubble ${bubbleClass}`}>
+                <div>{m.text}</div>
 
-              {m.meta?.tool && (
-                <div style={{ fontSize: 11, opacity: 0.7, marginTop: 4 }}>
-                  tool: <span className="mono">{m.meta.tool}</span> ({m.meta.provider})
-                </div>
-              )}
+                {m.meta?.tool && (
+                  <div className="chat-meta">
+                    tool: <span className="mono">{m.meta.tool}</span> ({m.meta.provider})
+                  </div>
+                )}
 
               {m.meta?.pendingAction && !m.handled && (
                 <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
@@ -360,32 +449,38 @@ export default function PromptConsolePage() {
               )}
 
               {Array.isArray(m.meta?.data) && m.meta.data.length > 0 && (
-                <table style={{ marginTop: 8, background: '#fff', color: '#111827' }}>
-                  <thead>
-                    <tr>
-                      <th>SKU</th>
-                      <th>Title</th>
-                      <th>Category</th>
-                      <th>Price</th>
-                      <th>Stock</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {m.meta.data.map((row, rIdx) => (
-                      <tr key={rIdx}>
-                        <td className="mono">{row.sku}</td>
-                        <td>{row.title}</td>
-                        <td>{row.category}</td>
-                        <td>₹{row.price}</td>
-                        <td>{row.stock}</td>
+                <div className="table-wrap" style={{ marginTop: 8 }}>
+                  <table style={{ background: '#fff', color: '#111827' }}>
+                    <thead>
+                      <tr>
+                        <th>SKU</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th className="num">Price</th>
+                        <th className="num">Stock</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {m.meta.data.map((row, rIdx) => (
+                        <tr key={rIdx}>
+                          <td className="mono">{row.sku}</td>
+                          <td>
+                            <span className="truncate" title={row.title}>
+                              {row.title}
+                            </span>
+                          </td>
+                          <td>{row.category}</td>
+                          <td className="num">{formatFullNumber(row.price, true)}</td>
+                          <td className="num">{formatFullNumber(row.stock)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
 
               {m.meta?.dashboard && (
-                <div style={{ marginTop: 10, background: '#fff', padding: 12, borderRadius: 6 }}>
+                <div className="chat-chart-wrap">
                   <div className="page-header" style={{ marginBottom: 8 }}>
                     <strong>{m.meta.dashboard.title}</strong>
                     <button
@@ -398,20 +493,19 @@ export default function PromptConsolePage() {
                   <ChartBlock spec={m.meta.dashboard} />
                 </div>
               )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
 
         <form
-          className="toolbar"
-          style={{ marginBottom: 0 }}
+          className="chat-composer"
           onSubmit={(e) => {
             e.preventDefault();
             sendPrompt();
           }}
         >
           <input
-            style={{ flex: 1 }}
             placeholder="e.g. Build dashboard for top products as bar chart..."
             value={input}
             onChange={(e) => setInput(e.target.value)}

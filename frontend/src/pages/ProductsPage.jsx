@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api';
-import { useAuth } from '../AuthContext';
+import api from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 
 const emptyForm = {
   title: '',
@@ -138,46 +138,58 @@ export default function ProductsPage() {
           </button>
         </form>
 
-        <table>
-          <thead>
-            <tr>
-              <th>SKU</th>
-              <th>Title</th>
-              <th>Category</th>
-              <th>Price</th>
-              <th>Stock</th>
-              {canEdit && <th>Actions</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((p) => {
-              const isLow = p.stock <= p.lowStockThreshold;
-              return (
-                <tr key={p._id}>
-                  <td className="mono">{p.sku}</td>
-                  <td>{p.title}</td>
-                  <td>{p.category}</td>
-                  <td>₹{p.price}</td>
-                  <td>
-                    <span className={`badge ${isLow ? 'badge-red' : 'badge-green'}`}>
-                      {p.stock} {isLow ? '(Low)' : ''}
-                    </span>
-                  </td>
-                  {canEdit && (
-                    <td style={{ display: 'flex', gap: 6 }}>
-                      <button className="btn-secondary btn-sm" onClick={() => openEdit(p)}>
-                        Edit
-                      </button>
-                      <button className="btn-danger btn-sm" onClick={() => handleDelete(p)}>
-                        Delete
-                      </button>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th className="num">Price</th>
+                <th className="num">Stock</th>
+                {canEdit && <th>Actions</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((p) => {
+                const isOut = p.stock <= 0;
+                const isLow = !isOut && p.stock <= p.lowStockThreshold;
+                const badgeClass = isOut ? 'badge-red' : isLow ? 'badge-amber' : 'badge-green';
+                const statusSuffix = isOut ? ' (Out)' : isLow ? ' (Low)' : '';
+                return (
+                  <tr key={p._id}>
+                    <td className="mono">{p.sku}</td>
+                    <td>
+                      <span className="truncate" title={p.title}>
+                        {p.title}
+                      </span>
                     </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <td>{p.category}</td>
+                    <td className="num">₹{Number(p.price).toLocaleString()}</td>
+                    <td className="num">
+                      <span className={`badge ${badgeClass}`}>
+                        {p.stock}
+                        {statusSuffix}
+                      </span>
+                    </td>
+                    {canEdit && (
+                      <td>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button className="btn-secondary btn-sm" onClick={() => openEdit(p)}>
+                            Edit
+                          </button>
+                          <button className="btn-danger btn-sm" onClick={() => handleDelete(p)}>
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
         <div className="toolbar" style={{ marginTop: 14, marginBottom: 0 }}>
           <button

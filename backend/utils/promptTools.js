@@ -367,7 +367,11 @@ async function executePromptTool({ tool, rawArgs, user, req }) {
  * Execute a stored PendingAction after user confirmation.
  */
 async function confirmPendingAction({ pendingId, user, req }) {
-  const pending = await PendingAction.findOne({ _id: pendingId, userId: user._id });
+  const pending = await PendingAction.findOne({
+    _id: pendingId,
+    userId: user._id,
+    expiresAt: { $gt: new Date() },
+  });
   if (!pending) {
     return { status: 404, body: { error: 'Pending action not found or expired' } };
   }
